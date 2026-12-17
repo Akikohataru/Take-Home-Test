@@ -17,6 +17,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bf4a14389f09f5343bb240ff27706391, type: 2}
   - {fileID: 11400000, guid: f6ad02e64b38bb246995e5176e0d9fb6, type: 2}
   - {fileID: 11400000, guid: c45d2c85224ca65479c9711ab4cd5420, type: 2}
+  - {fileID: 11400000, guid: b73e234978133714da1b8d7ee04baf3b, type: 2}
   species:
   - species: 0
     prefab: {fileID: 8065451704007061845, guid: 75cfbb89c7ecd0d4c95f15650a0ce698, type: 3}
@@ -27,7 +28,7 @@ MonoBehaviour:
     exitMaterial: {fileID: 2100000, guid: f02ae4b657b613c48bda93b76f8bd872, type: 2}
     heightOffset: 0
   exitPrefab: {fileID: 3344949105908323204, guid: b0d3c5244d5ba4d43b9ebe4e6d97e32b, type: 3}
-  obstaclePrefab: {fileID: 3690595756144532323, guid: 0706ca2a353110b41acb65bb46598130, type: 3}
+  obstaclePrefab: {fileID: 8094905654353996766, guid: 8f41704de47a70f448c82d7203d2b79b, type: 3}
   boardBaseMaterial: {fileID: 2100000, guid: d302ea38c52370a439d8dce8ebced18c, type: 2}
   cellLightMaterial: {fileID: 2100000, guid: 6fff1a753a329d3439fcc84b57f042f7, type: 2}
   cellDarkMaterial: {fileID: 2100000, guid: eca6bb72d6af99c45a5d31e1083a861a, type: 2}

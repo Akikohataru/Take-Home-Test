@@ -167,6 +167,8 @@ namespace BlockOut.Board
             var go = Instantiate(config.obstaclePrefab, levelRoot);
             go.name = $"Obstacle_{cell.x}_{cell.y}";
             go.transform.position = CellToWorld(level, cell);
+            // Turn each obstacle a different (but fixed) way so repeated rocks don't look copy-pasted.
+            go.transform.rotation = Quaternion.Euler(0f, ((cell.x * 7 + cell.y * 13) % 4) * 90f, 0f);
         }
 
         private AnimalPiece BuildAnimal(LevelData level, AnimalSpawnData spawn)

@@ -56,6 +56,13 @@ namespace BlockOut.Gameplay
         /// <summary>Index of the level Play starts on.</summary>
         public int FirstLevelIndex()
         {
+            // A level picked in the menu scene wins.
+            if (GameLaunch.RequestedLevel >= 0)
+            {
+                int requested = GameLaunch.RequestedLevel;
+                GameLaunch.RequestedLevel = -1;
+                return requested;
+            }
 #if UNITY_EDITOR
             // Playing in the Editor starts on the level being previewed, when it is in the level list.
             var path = UnityEditor.SessionState.GetString(EditorPreviewLevelKey, "");
@@ -97,6 +104,19 @@ namespace BlockOut.Gameplay
             LevelLoaded?.Invoke(LevelIndex, level);
             return ok;
         }
+
+        private void OnEnable()
+        {
+            if (gameplay == null) gameplay = FindAnyObjectByType<GameplayController>();
+            if (gameplay != null) gameplay.LevelCompleted += SaveProgress;
+        }
+
+        private void OnDisable()
+        {
+            if (gameplay != null) gameplay.LevelCompleted -= SaveProgress;
+        }
+
+        private void SaveProgress() => LevelProgress.MarkCleared(CurrentLevel, gameplay.MoveCount);
 
         public void Restart() => LoadLevel(LevelIndex);
         public void NextLevel() => LoadLevel(HasNextLevel ? LevelIndex + 1 : 0);
