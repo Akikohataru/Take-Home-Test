@@ -18,6 +18,12 @@ namespace BlockOut.Data
         [Min(1)] public int width = 5;
         [Min(1)] public int height = 5;
 
+        [Header("Lose conditions (0 = off)")]
+        [Tooltip("Seconds to clear the level. 0 = no time limit.")]
+        [Min(0)] public float timeLimitSeconds = 0f;
+        [Tooltip("Most moves allowed. 0 = no move limit.")]
+        [Min(0)] public int moveLimit = 0;
+
         [Header("Content")]
         public List<AnimalSpawnData> animals = new List<AnimalSpawnData>();
         public List<ExitData> exits = new List<ExitData>();

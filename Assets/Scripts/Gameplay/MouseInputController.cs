@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace BlockOut.Gameplay
@@ -31,6 +32,12 @@ namespace BlockOut.Gameplay
         private void Update()
         {
             if (gameplay == null || inputCamera == null) return;
+            if (!gameplay.IsPlaying)
+            {
+                pressedOnAnimal = false;
+                if (!ReferenceEquals(selected, null)) Select(null);
+                return;
+            }
 
             var pointer = Pointer.current;
             if (pointer != null)
@@ -81,6 +88,7 @@ namespace BlockOut.Gameplay
         {
             pressedOnAnimal = false;
             if (gameplay.IsBusy) return;
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return; // a HUD button
             var piece = PickAnimal(screenPosition);
             Select(piece);
             if (piece == null) return;
@@ -106,8 +114,8 @@ namespace BlockOut.Gameplay
 
         private void Select(AnimalPiece piece)
         {
-            if (selected == piece) return;
-            if (selected != null) selected.SetSelected(false);
+            if (ReferenceEquals(selected, piece)) return;
+            if (selected != null) selected.SetSelected(false); // skipped when the piece was destroyed by a restart
             selected = piece;
             if (selected != null) selected.SetSelected(true);
         }

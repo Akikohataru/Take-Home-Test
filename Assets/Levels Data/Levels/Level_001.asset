@@ -16,6 +16,8 @@ MonoBehaviour:
   levelName: First Steps
   width: 5
   height: 5
+  timeLimitSeconds: 0
+  moveLimit: 0
   animals:
   - species: 0
     gridPosition:
@@ -24,6 +26,6 @@ MonoBehaviour:
   exits:
   - acceptedSpecies: 0
     gridPosition:
-      x: 2
+      x: 4
       y: 4
   obstacles: []

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ccbfb097505b6d40bb1ddb35e5730d0, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: Assembly-CSharp::BlockOut.Data.GameConfig
+  levels:
+  - {fileID: 11400000, guid: 7be3dba315bba2a4bb32ca72ac3290ce, type: 2}
+  - {fileID: 11400000, guid: bf4a14389f09f5343bb240ff27706391, type: 2}
+  - {fileID: 11400000, guid: f6ad02e64b38bb246995e5176e0d9fb6, type: 2}
+  - {fileID: 11400000, guid: c45d2c85224ca65479c9711ab4cd5420, type: 2}
+  species:
+  - species: 0
+    prefab: {fileID: 8065451704007061845, guid: 75cfbb89c7ecd0d4c95f15650a0ce698, type: 3}
+    exitMaterial: {fileID: 2100000, guid: a9728d81ac8144f489fc3a37e4935406, type: 2}
+    heightOffset: 0.004
+  - species: 1
+    prefab: {fileID: 7335716461672138115, guid: bb7f9176955bad245967b2fc2b4e9509, type: 3}
+    exitMaterial: {fileID: 2100000, guid: f02ae4b657b613c48bda93b76f8bd872, type: 2}
+    heightOffset: 0
+  exitPrefab: {fileID: 3344949105908323204, guid: b0d3c5244d5ba4d43b9ebe4e6d97e32b, type: 3}
+  obstaclePrefab: {fileID: 3690595756144532323, guid: 0706ca2a353110b41acb65bb46598130, type: 3}
+  boardBaseMaterial: {fileID: 2100000, guid: d302ea38c52370a439d8dce8ebced18c, type: 2}
+  cellLightMaterial: {fileID: 2100000, guid: 6fff1a753a329d3439fcc84b57f042f7, type: 2}
+  cellDarkMaterial: {fileID: 2100000, guid: eca6bb72d6af99c45a5d31e1083a861a, type: 2}

@@ -24,8 +24,9 @@ namespace BlockOut.Gameplay
 
     /// <summary>
     /// Runtime board occupancy and slide rules, independent of GameObjects.
-    /// An animal slides until the next cell is outside the board, an obstacle, another animal,
-    /// or an exit. A matching exit takes the animal off the board; any other exit blocks it.
+    /// An animal moves up to MaxStepsPerMove cells (default 1) and stops early at the board edge,
+    /// an obstacle, another animal or an exit. A matching exit takes the animal off the board;
+    /// any other exit blocks it.
     /// </summary>
     public class BoardState
     {
@@ -38,8 +39,12 @@ namespace BlockOut.Gameplay
         public int RemainingAnimals => animals.Count;
         public bool IsCleared => animals.Count == 0;
 
-        public BoardState(LevelData level)
+        /// <summary>Cells an animal may move per move. 0 or less = slide until stopped.</summary>
+        public int MaxStepsPerMove { get; }
+
+        public BoardState(LevelData level, int maxStepsPerMove = 1)
         {
+            MaxStepsPerMove = maxStepsPerMove;
             Width = level.width;
             Height = level.height;
             foreach (var a in level.animals) animals[a.gridPosition] = a.species;
@@ -47,9 +52,42 @@ namespace BlockOut.Gameplay
             if (level.obstacles != null) foreach (var o in level.obstacles) obstacles.Add(o);
         }
 
+        /// <summary>Copy of another state. Exits and obstacles never change, so they are shared.</summary>
+        public BoardState(BoardState other)
+        {
+            MaxStepsPerMove = other.MaxStepsPerMove;
+            Width = other.Width;
+            Height = other.Height;
+            animals = new Dictionary<GridPosition, AnimalSpecies>(other.animals);
+            exits = other.exits;
+            obstacles = other.obstacles;
+        }
+
+        public BoardState Clone() => new BoardState(this);
+
         public bool TryGetAnimal(GridPosition position, out AnimalSpecies species) => animals.TryGetValue(position, out species);
 
         public IEnumerable<KeyValuePair<GridPosition, AnimalSpecies>> Animals => animals;
+
+        public IEnumerable<ExitData> Exits => exits.Values;
+
+        /// <summary>True when at least one animal can make a move.</summary>
+        public bool HasAnyMove()
+        {
+            foreach (var cell in animals.Keys)
+                foreach (var direction in MoveDirectionExtensions.All)
+                    if (Preview(cell, direction).Moved) return true;
+            return false;
+        }
+
+        /// <summary>Compact string identifying where every animal is. Equal boards give equal keys.</summary>
+        public string StateKey()
+        {
+            var chars = new char[Width * Height];
+            for (int i = 0; i < chars.Length; i++) chars[i] = '.';
+            foreach (var kv in animals) chars[kv.Key.y * Width + kv.Key.x] = (char)('A' + (int)kv.Value);
+            return new string(chars);
+        }
 
         /// <summary>Computes a slide without changing the board.</summary>
         public SlideResult Preview(GridPosition from, MoveDirection direction)
@@ -60,7 +98,7 @@ namespace BlockOut.Gameplay
 
             var step = direction.ToGridOffset();
             var current = from;
-            while (true)
+            while (MaxStepsPerMove <= 0 || result.Steps < MaxStepsPerMove)
             {
                 var next = new GridPosition(current.x + step.x, current.y + step.y);
                 if (!next.IsInsideBounds(Width, Height)) break;

@@ -7,8 +7,10 @@ using UnityEngine;
 namespace BlockOut.Gameplay
 {
     /// <summary>
-    /// Connects the scene's AnimalPieces to a BoardState built from the level's LevelData,
-    /// applies moves and plays their animations.
+    /// Runs one level: connects AnimalPieces to a BoardState built from the level's LevelData,
+    /// applies moves, plays their animations, and decides win and loss.
+    /// Win: every animal left through its exit.
+    /// Loss: time limit reached, move limit used up, or no animal can move.
     /// </summary>
     [DisallowMultipleComponent]
     public class GameplayController : MonoBehaviour
@@ -16,6 +18,11 @@ namespace BlockOut.Gameplay
         [SerializeField] private BoardManager boardManager;
         [Tooltip("Slide speed in cells per second.")]
         [SerializeField] private float moveSpeed = 7f;
+        [Tooltip("Cells an animal moves per move. 0 = slide until it hits something.")]
+        [Min(0)]
+        [SerializeField] private int stepsPerMove = 1;
+        [Tooltip("Find animals already placed in the scene on Start. Off when a GameSession builds levels.")]
+        [SerializeField] private bool setupOnStart = true;
 
         private readonly Dictionary<GridPosition, AnimalPiece> pieces = new Dictionary<GridPosition, AnimalPiece>();
         private BoardState state;
@@ -23,21 +30,54 @@ namespace BlockOut.Gameplay
 
         public event Action<AnimalPiece, SlideResult> AnimalMoved;
         public event Action LevelCompleted;
+        /// <summary>Raised once when the level is lost, with a short reason.</summary>
+        public event Action<string> LevelFailed;
 
         public BoardState State => state;
+        public int StepsPerMove => stepsPerMove;
         public bool IsReady { get; private set; }
         public bool IsBusy => activeMoves > 0;
         public bool IsLevelComplete => state != null && state.IsCleared;
+        public bool IsLevelFailed { get; private set; }
+        public string FailReason { get; private set; }
+        /// <summary>True while the player may still move.</summary>
+        public bool IsPlaying => IsReady && !IsLevelComplete && !IsLevelFailed;
         public int MoveCount { get; private set; }
+        public int MoveLimit { get; private set; }
+        public float TimeLimit { get; private set; }
+        public float TimeRemaining { get; private set; }
+        public bool HasTimeLimit => TimeLimit > 0f;
+        public bool HasMoveLimit => MoveLimit > 0;
 
         private void Start()
         {
-            Setup();
+            if (setupOnStart) Setup();
         }
 
+        private void Update()
+        {
+            if (!IsPlaying || !HasTimeLimit) return;
+            TimeRemaining = Mathf.Max(0f, TimeRemaining - Time.deltaTime);
+            if (TimeRemaining <= 0f) Fail("Time is up!");
+        }
+
+        /// <summary>Uses the AnimalPieces found in the scene (levels authored as scenes).</summary>
         public bool Setup()
         {
+            var found = new List<AnimalPiece>();
+            foreach (var piece in FindObjectsByType<AnimalPiece>())
+                if (piece.gameObject.activeInHierarchy) found.Add(piece);
+            return Setup(found);
+        }
+
+        /// <summary>Starts the level loaded in the BoardManager with these pieces.</summary>
+        public bool Setup(IEnumerable<AnimalPiece> scenePieces)
+        {
+            StopAllCoroutines();
+            activeMoves = 0;
             IsReady = false;
+            IsLevelFailed = false;
+            FailReason = null;
             pieces.Clear();
             MoveCount = 0;
 
@@ -49,11 +89,15 @@ namespace BlockOut.Gameplay
             }
             if (!boardManager.IsInitialized && !boardManager.Initialize()) return false;
 
-            state = new BoardState(boardManager.LevelData);
+            var level = boardManager.LevelData;
+            state = new BoardState(level, stepsPerMove);
+            MoveLimit = level.moveLimit;
+            TimeLimit = level.timeLimitSeconds;
+            TimeRemaining = TimeLimit;
 
-            foreach (var piece in FindObjectsByType<AnimalPiece>())
+            foreach (var piece in scenePieces)
             {
-                if (!piece.gameObject.activeInHierarchy) continue;
+                if (piece == null) continue;
                 var cell = boardManager.WorldToGrid(piece.transform.position);
                 if (!state.TryGetAnimal(cell, out var species))
                 {
@@ -81,14 +125,16 @@ namespace BlockOut.Gameplay
             }
 
             IsReady = true;
-            Debug.Log($"[Gameplay] Ready: {pieces.Count} animal(s) on the board.", this);
+            Debug.Log($"[Gameplay] Ready: level {level.levelId} '{level.levelName}', {pieces.Count} animal(s)" +
+                      (HasMoveLimit ? $", move limit {MoveLimit}" : "") +
+                      (HasTimeLimit ? $", time limit {TimeLimit:0}s" : "") + ".", this);
             return true;
         }
 
-        /// <summary>Slides the piece. Returns false when the move is not possible.</summary>
+        /// <summary>Moves the piece. Returns false when the move is not possible.</summary>
         public bool TryMove(AnimalPiece piece, MoveDirection direction)
         {
-            if (!IsReady || IsBusy || IsLevelComplete || piece == null) return false;
+            if (!IsPlaying || IsBusy || piece == null) return false;
             if (!pieces.TryGetValue(piece.GridPosition, out var registered) || registered != piece) return false;
 
             var result = state.Apply(piece.GridPosition, direction);
@@ -121,16 +167,33 @@ namespace BlockOut.Gameplay
             StartCoroutine(piece.SlideRoutine(waypoints, moveSpeed * boardManager.CellSize, result.Exited, () =>
             {
                 activeMoves--;
-                if (result.Exited && state.IsCleared)
-                {
-                    Debug.Log($"[Gameplay] Level complete in {MoveCount} move(s)!", this);
-                    LevelCompleted?.Invoke();
-                }
+                if (IsLevelFailed || activeMoves > 0) return;
+                CheckEndOfLevel();
             }));
 
             Debug.Log($"[Gameplay] Move {MoveCount}: {result}", piece);
             AnimalMoved?.Invoke(piece, result);
             return true;
+        }
+
+        private void CheckEndOfLevel()
+        {
+            if (state.IsCleared)
+            {
+                Debug.Log($"[Gameplay] Level complete in {MoveCount} move(s)!", this);
+                LevelCompleted?.Invoke();
+            }
+            else if (HasMoveLimit && MoveCount >= MoveLimit) Fail("Out of moves!");
+            else if (!state.HasAnyMove()) Fail("No animal can move!");
+        }
+
+        private void Fail(string reason)
+        {
+            if (IsLevelFailed || IsLevelComplete) return;
+            IsLevelFailed = true;
+            FailReason = reason;
+            Debug.Log($"[Gameplay] Level failed: {reason}", this);
+            LevelFailed?.Invoke(reason);
         }
 
         /// <summary>
