@@ -22,6 +22,8 @@ namespace BlockOut.Gameplay
         private bool pressedOnAnimal;
 
         public AnimalPiece Selected => selected;
+        /// <summary>Raised when the player picks up an animal.</summary>
+        public event System.Action<AnimalPiece> AnimalSelected;
 
         private void Awake()
         {
@@ -117,7 +119,11 @@ namespace BlockOut.Gameplay
             if (ReferenceEquals(selected, piece)) return;
             if (selected != null) selected.SetSelected(false); // skipped when the piece was destroyed by a restart
             selected = piece;
-            if (selected != null) selected.SetSelected(true);
+            if (selected != null)
+            {
+                selected.SetSelected(true);
+                AnimalSelected?.Invoke(selected);
+            }
         }
     }
 }

@@ -29,6 +29,7 @@ namespace BlockOut.UI
         private GameObject titlePanel, levelSelectPanel;
         private Text playLabel, progressText;
         private Transform levelGrid;
+        private SoundSettingsPanel soundPanel;
 
         public bool IsLevelSelectOpen => levelSelectPanel != null && levelSelectPanel.activeSelf;
 
@@ -118,6 +119,10 @@ namespace BlockOut.UI
                 Anchor(quit, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -166), new Vector2(240, 56));
             }
 
+            soundPanel = SoundSettingsPanel.Create(canvas.transform);
+            var sound = CreateButton(t, "Sound", soundPanel.Open, 22);
+            Anchor(sound, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-24, 24), new Vector2(150, 48));
+
             progressText = CreateText(t, "Progress", 24, TextAnchor.LowerCenter, FontStyle.Normal);
             Anchor(progressText, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 28), new Vector2(800, 40));
 
@@ -162,7 +167,11 @@ namespace BlockOut.UI
                 var card = new GameObject($"Level {i + 1} Card", typeof(RectTransform), typeof(Image), typeof(Button));
                 card.transform.SetParent(levelGrid, false);
                 card.GetComponent<Image>().color = cleared ? CardClearedColor : CardColor;
-                card.GetComponent<Button>().onClick.AddListener(() => PlayLevel(index));
+                card.GetComponent<Button>().onClick.AddListener(() =>
+                {
+                    BlockOut.Audio.AudioManager.Play(BlockOut.Audio.Sfx.ButtonClick);
+                    PlayLevel(index);
+                });
                 if (i == next && !cleared)
                 {
                     var outline = card.AddComponent<Outline>();

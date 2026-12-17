@@ -85,6 +85,7 @@ namespace BlockOut.UI
             go.transform.SetParent(parent, false);
             go.GetComponent<Image>().color = ButtonColor;
             var button = go.GetComponent<Button>();
+            button.onClick.AddListener(() => BlockOut.Audio.AudioManager.Play(BlockOut.Audio.Sfx.ButtonClick));
             if (onClick != null) button.onClick.AddListener(onClick);
             labelText = CreateText(go.transform, "Label", fontSize, TextAnchor.MiddleCenter, FontStyle.Bold);
             labelText.text = label;
@@ -96,6 +97,40 @@ namespace BlockOut.UI
 
         public static Button CreateButton(Transform parent, string label, UnityEngine.Events.UnityAction onClick, int fontSize = 24) =>
             CreateButton(parent, label, onClick, out _, fontSize);
+
+        /// <summary>A horizontal 0..1 slider (track, orange fill, round-ish handle) built from plain images.</summary>
+        public static Slider CreateSlider(Transform parent, string name, float value)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Slider));
+            go.transform.SetParent(parent, false);
+
+            var track = CreatePanel(go.transform, "Background", new Color(1f, 1f, 1f, 0.25f));
+            var trt = track.rectTransform;
+            trt.anchorMin = new Vector2(0, 0.35f); trt.anchorMax = new Vector2(1, 0.65f); trt.offsetMin = trt.offsetMax = Vector2.zero;
+
+            var fillArea = new GameObject("Fill Area", typeof(RectTransform));
+            fillArea.transform.SetParent(go.transform, false);
+            var fart = (RectTransform)fillArea.transform;
+            fart.anchorMin = new Vector2(0, 0.35f); fart.anchorMax = new Vector2(1, 0.65f); fart.offsetMin = fart.offsetMax = Vector2.zero;
+            var fill = CreatePanel(fillArea.transform, "Fill", ButtonColor);
+            fill.rectTransform.sizeDelta = Vector2.zero;
+
+            var handleArea = new GameObject("Handle Slide Area", typeof(RectTransform));
+            handleArea.transform.SetParent(go.transform, false);
+            var hart = (RectTransform)handleArea.transform;
+            hart.anchorMin = Vector2.zero; hart.anchorMax = Vector2.one; hart.offsetMin = new Vector2(12, 0); hart.offsetMax = new Vector2(-12, 0);
+            var handle = CreatePanel(handleArea.transform, "Handle", Color.white);
+            handle.rectTransform.sizeDelta = new Vector2(24, 0);
+
+            var slider = go.GetComponent<Slider>();
+            slider.fillRect = fill.rectTransform;
+            slider.handleRect = handle.rectTransform;
+            slider.targetGraphic = handle;
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.minValue = 0f; slider.maxValue = 1f;
+            slider.SetValueWithoutNotify(value);
+            return slider;
+        }
 
         public static void Anchor(RectTransform rt, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size)
         {

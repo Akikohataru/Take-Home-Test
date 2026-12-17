@@ -146,6 +146,9 @@ namespace BlockOut.UI
             Anchor(prevButton, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-308, -18), new Vector2(120, 52));
             var menu = CreateButton(root, "Menu", OpenMainMenu);
             Anchor(menu, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -82), new Vector2(120, 46));
+            var soundPanel = SoundSettingsPanel.Create(root);
+            var sound = CreateButton(root, "Sound", soundPanel.Open);
+            Anchor(sound, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-156, -82), new Vector2(140, 46));
 
             hintText = CreateText(root, "Hint", 24, TextAnchor.LowerCenter, FontStyle.Normal);
             Anchor(hintText, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 20), new Vector2(1100, 64));

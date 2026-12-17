@@ -29,6 +29,8 @@ namespace BlockOut.Gameplay
         private int activeMoves;
 
         public event Action<AnimalPiece, SlideResult> AnimalMoved;
+        /// <summary>A move that could not happen (wall, rock, animal or wrong gate in the way).</summary>
+        public event Action<AnimalPiece, MoveDirection> MoveBlocked;
         public event Action LevelCompleted;
         /// <summary>Raised once when the level is lost, with a short reason.</summary>
         public event Action<string> LevelFailed;
@@ -141,6 +143,7 @@ namespace BlockOut.Gameplay
             if (!result.Moved)
             {
                 piece.Bump(direction);
+                MoveBlocked?.Invoke(piece, direction);
                 Debug.Log($"[Gameplay] {result}", piece);
                 return false;
             }
