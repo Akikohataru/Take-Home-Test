@@ -18,6 +18,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f6ad02e64b38bb246995e5176e0d9fb6, type: 2}
   - {fileID: 11400000, guid: c45d2c85224ca65479c9711ab4cd5420, type: 2}
   - {fileID: 11400000, guid: b73e234978133714da1b8d7ee04baf3b, type: 2}
+  - {fileID: 11400000, guid: 6cd5b06808342974ab08fe717d3a31d0, type: 2}
   species:
   - species: 0
     prefab: {fileID: 8065451704007061845, guid: 75cfbb89c7ecd0d4c95f15650a0ce698, type: 3}
