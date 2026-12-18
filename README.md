@@ -1,7 +1,20 @@
 1. Bạn chọn game nào, và vì sao?
 - Mình chọn game BlockOut của stuido Grand Games A.Ş Vì tựa game này có nhiều thứ để học hỏi khi xây dựng trên unity
 2. Bạn làm được gì, chưa làm được gì?
-- Mình đã thiết kế được màn chơi, Xây dựng dựng UI Menu của game và cũng như thêm âm thành và hiệu ứng nhưng chưa tối ưu gameplay và thiết kế phong cách màn chơi lại cho đẹp 
+  
+**Làm được**
+- Cơ chế chính: kéo con vật bằng chuột, mỗi nước đi 1 ô, không đi xuyên vật khác, ra đúng cổng cùng loài.
+- Thắng / thua (hết số nước) / chơi lại, chuyển màn tiếp theo.
+- 6 màn khó dần 
+- Dữ liệu màn tách khỏi code: mỗi màn là một file ScriptableObject, thêm màn mới không cần sửa code.
+- Bonus: tìm số nước tối thiểu, dùng để kiểm tra màn giải được và đặt giới hạn nước.
+- Menu chính, chọn ải, lưu tiến độ, hiệu ứng âm thanh, nhạc nền, chỉnh âm lượng.
+
+**Chưa làm được**
+- Chưa test kỹ trên điện thoại thật (cảm ứng, màn hình dọc: tiêu đề có thể bị chồng chữ).
+- Hoạt ảnh còn đơn giản, chưa có hiệu ứng hạt khi con vật ra cổng.
+- Chưa có công cụ tự sinh màn; màn vẫn thiết kế tay rồi dùng solver kiểm tra.
+- Một số trường hợp chưa kiểm tra hết bằng tay: âm thanh khi thua, âm thanh khi chọn con vật.
 3. Màn 5 khó hơn màn 1 ở chỗ nào? Bạn tăng độ khó bằng cách nào?
 - Mình đã cố mình đã tăng độ khó cho game bằng cách thêm nhân vật cần thoát, xây dựng thêm các chướng ngại vật và giới hạn số lượng di chuyển cho mỗi nhân vật
 4. Nếu có thêm 1 tuần, bạn làm gì trước tiên?
